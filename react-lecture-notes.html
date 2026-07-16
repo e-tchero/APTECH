@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>React — From the Beginning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0e14;
+    --surface:#121826;
+    --surface2:#0e1420;
+    --border:#222b3a;
+    --text:#e8ecf1;
+    --muted:#8b96a8;
+    --teal:#4fd1c5;
+    --amber:#f0b429;
+    --red:#f0716a;
+    --mono:'IBM Plex Mono', ui-monospace, monospace;
+    --sans:'IBM Plex Sans', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans); line-height:1.65;
+  }
+  a{color:var(--teal);}
+  .layout{display:grid; grid-template-columns:260px 1fr; min-height:100vh;}
+  @media (max-width:880px){ .layout{grid-template-columns:1fr;} .sidebar{position:relative; height:auto;} }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+    background:var(--surface2); border-right:1px solid var(--border);
+    padding:20px 0 40px;
+  }
+  .sb-brand{ padding:0 20px 18px; border-bottom:1px solid var(--border); margin-bottom:12px;}
+  .sb-brand .tag{font-family:var(--mono); font-size:11px; color:var(--teal); letter-spacing:.08em;}
+  .sb-brand h1{font-size:17px; margin:6px 0 2px; font-weight:600;}
+  .sb-brand .sub{font-size:12px; color:var(--muted);}
+  .sb-progress{padding:10px 20px 16px; border-bottom:1px solid var(--border); margin-bottom:8px;}
+  .sb-progress .label{font-family:var(--mono); font-size:11px; color:var(--muted); display:flex; justify-content:space-between; margin-bottom:6px;}
+  .bar{height:5px; background:var(--border); border-radius:3px; overflow:hidden;}
+  .bar-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--teal),var(--amber)); transition:width .3s ease;}
+  nav.modlist{display:flex; flex-direction:column; padding:4px 10px;}
+  nav.modlist a{
+    display:flex; gap:10px; align-items:baseline; text-decoration:none; color:var(--muted);
+    padding:8px 10px; border-radius:6px; font-size:13.5px; font-weight:500;
+  }
+  nav.modlist a .n{font-family:var(--mono); color:var(--teal); font-size:11px; width:20px; flex-shrink:0;}
+  nav.modlist a:hover{background:var(--surface); color:var(--text);}
+  nav.modlist a.active{background:var(--surface); color:var(--text); box-shadow:inset 2px 0 0 var(--teal);}
+
+  /* ---------- MAIN ---------- */
+  main{padding:0;}
+  .hero{
+    padding:56px 48px 40px; border-bottom:1px solid var(--border);
+    background:radial-gradient(circle at 80% -10%, rgba(79,209,197,.10), transparent 60%);
+  }
+  .hero .eyebrow{font-family:var(--mono); color:var(--amber); font-size:12px; letter-spacing:.1em; text-transform:uppercase;}
+  .hero h1{font-size:clamp(28px,4vw,42px); margin:10px 0 14px; font-weight:700; letter-spacing:-.01em;}
+  .hero p.lede{color:var(--muted); font-size:16px; max-width:620px; margin:0 0 28px;}
+
+  .editor-mock{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    max-width:640px; overflow:hidden; box-shadow:0 20px 50px -20px rgba(0,0,0,.6);
+  }
+  .editor-tabs{display:flex; background:var(--surface2); border-bottom:1px solid var(--border);}
+  .editor-tabs span{
+    font-family:var(--mono); font-size:12px; padding:9px 16px; color:var(--muted);
+    border-right:1px solid var(--border);
+  }
+  .editor-tabs span.live{color:var(--teal);}
+  .editor-body{padding:16px 18px;}
+  .render-preview{
+    margin-top:2px; padding:22px; text-align:center; background:#f1f2f6; border-radius:6px; color:#222;
+  }
+  .render-preview h2{color:#00b3cc; font-size:1.4rem; margin:0 0 8px;}
+  .render-preview p{font-size:.85rem; color:#555; margin:0 0 12px;}
+  .render-preview .check{
+    display:inline-block; font-size:.78rem; background:#e7e9ee; border:1px solid #dcdde1;
+    padding:8px 12px; border-radius:4px;
+  }
+
+  section.module{padding:42px 48px; border-bottom:1px solid var(--border); max-width:880px;}
+  section.module h2{
+    font-family:var(--mono); font-size:13px; color:var(--teal); letter-spacing:.04em;
+    text-transform:uppercase; margin:0 0 6px;
+  }
+  section.module h3{font-size:24px; margin:0 0 18px; font-weight:700;}
+  section.module h4{font-size:16px; margin:26px 0 10px; font-weight:600; color:var(--text);}
+  section.module p{color:#c7ced9; margin:0 0 14px;}
+  section.module ul, section.module ol{color:#c7ced9; padding-left:22px; margin:0 0 14px;}
+  section.module li{margin-bottom:6px;}
+  code.inline{
+    font-family:var(--mono); background:var(--surface2); border:1px solid var(--border);
+    padding:1px 6px; border-radius:4px; font-size:.86em; color:var(--amber);
+  }
+
+  pre{
+    background:#0d1117 !important; border:1px solid var(--border); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; margin:14px 0; font-size:13px;
+  }
+  .codecap{
+    font-family:var(--mono); font-size:11px; color:var(--muted); margin-bottom:-6px; margin-top:14px;
+    display:block;
+  }
+
+  .callout{
+    border-left:3px solid var(--teal); background:rgba(79,209,197,.06);
+    padding:12px 16px; border-radius:0 6px 6px 0; margin:18px 0; font-size:14.5px; color:#c7ced9;
+  }
+  .callout.warn{border-color:var(--red); background:rgba(240,113,106,.07);}
+  .callout strong{color:var(--text);}
+
+  table.cheat{width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px;}
+  table.cheat th, table.cheat td{border:1px solid var(--border); padding:8px 12px; text-align:left;}
+  table.cheat th{background:var(--surface2); font-family:var(--mono); font-size:11.5px; color:var(--teal); text-transform:uppercase;}
+  table.cheat code{font-family:var(--mono); color:var(--amber);}
+
+  /* checklist */
+  .check-grid{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
+  .check-item{
+    display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--border);
+    border-radius:8px; background:var(--surface2); cursor:pointer; transition:background .15s;
+  }
+  .check-item:hover{background:var(--surface);}
+  .check-item input{margin-top:3px; accent-color:var(--teal); width:16px; height:16px; cursor:pointer;}
+  .check-item span{font-size:14.5px; color:#c7ced9;}
+  .check-item.done span{color:var(--muted); text-decoration:line-through;}
+
+  /* live demo box */
+  .demo-box{
+    border:1px solid var(--border); border-radius:8px; padding:18px; background:var(--surface2); margin:16px 0;
+  }
+  .demo-box .counter{font-family:var(--mono); font-size:32px; color:var(--teal); margin:0 14px;}
+  .demo-box button{
+    background:var(--surface); border:1px solid var(--border); color:var(--text); font-family:var(--mono);
+    padding:8px 14px; border-radius:6px; cursor:pointer; font-size:14px;
+  }
+  .demo-box button:hover{border-color:var(--teal); color:var(--teal);}
+  .demo-row{display:flex; align-items:center;}
+
+  footer{padding:30px 48px 60px; color:var(--muted); font-size:13px; font-family:var(--mono);}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="tag">// ADSE · REACTJS</div>
+      <h1>React — From Zero</h1>
+      <div class="sub">Lecture notes &amp; reference</div>
+    </div>
+    <div class="sb-progress">
+      <div class="label"><span>Practice checklist</span><span id="progress-text">0/10</span></div>
+      <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+    </div>
+    <nav class="modlist" id="modlist">
+      <a href="#m0"><span class="n">00</span>Why React?</a>
+      <a href="#m1"><span class="n">01</span>Project setup</a>
+      <a href="#m2"><span class="n">02</span>JSX rules</a>
+      <a href="#m3"><span class="n">03</span>Components</a>
+      <a href="#m4"><span class="n">04</span>Props</a>
+      <a href="#m5"><span class="n">05</span>State (useState)</a>
+      <a href="#m6"><span class="n">06</span>Events</a>
+      <a href="#m7"><span class="n">07</span>Lists &amp; keys</a>
+      <a href="#m8"><span class="n">08</span>useEffect</a>
+      <a href="#m9"><span class="n">09</span>Cheat sheet</a>
+      <a href="#m10"><span class="n">10</span>Practice checklist</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="eyebrow">Lecture Notes</div>
+      <h1>React: From the Beginning</h1>
+      <p class="lede">Built around the exact files from today's class — the "Environment Check" App.js and the Student Database / UserProfile example — walked back to first principles.</p>
+
+      <div class="editor-mock">
+        <div class="editor-tabs">
+          <span class="live">App.js</span>
+          <span>App.css</span>
+        </div>
+        <div class="editor-body">
+          <div class="render-preview">
+            <h2>React Ecosystem Online!</h2>
+            <p>Congratulations! This is our first live functional UI component running in class today.</p>
+            <div class="check"><strong>Environment Check:</strong> Virtual DOM Node Reconciliation Operational.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 00 -->
+    <section class="module" id="m0">
+      <h2>Module 00</h2>
+      <h3>Why React? What is it actually doing?</h3>
+      <p>React is a JavaScript <strong>library</strong> (not a framework) for building user interfaces out of small, reusable pieces called <strong>components</strong>. You describe <em>what</em> the UI should look like for a given state, and React figures out <em>how</em> to update the real page to match.</p>
+
+      <h4>Declarative vs imperative</h4>
+      <ul>
+        <li><strong>Imperative (vanilla JS / jQuery):</strong> you give step-by-step instructions — "find this element, change its text, add this class."</li>
+        <li><strong>Declarative (React):</strong> you describe the end result — "this heading should be this text" — and React handles the DOM manipulation.</li>
+      </ul>
+
+      <h4>The Virtual DOM, in plain terms</h4>
+      <p>The real browser DOM is slow to update directly and repeatedly. React keeps a lightweight in-memory copy of the UI tree (the Virtual DOM). When something changes, React builds a new Virtual DOM tree, <strong>diffs</strong> it against the previous one, and only touches the real DOM nodes that actually changed. This process is called <strong>reconciliation</strong> — exactly what the demo's "Environment Check" message is referring to.</p>
+
+      <div class="callout">
+        <strong>Mental model:</strong> Think of React as a function: <code class="inline">UI = f(state)</code>. Whenever state changes, React re-runs the function and re-renders only the parts of the page that differ.
+      </div>
+    </section>
+
+    <!-- 01 -->
+    <section class="module" id="m1">
+      <h2>Module 01</h2>
+      <h3>Project setup &amp; file anatomy</h3>
+      <p>A typical React project (Create React App or Vite) has this shape:</p>
+      <pre><code class="language-plaintext">my-app/
+├── public/
+│   └── index.html        ← the ONE real HTML page
+├── src/
+│   ├── index.js           ← entry point, renders &lt;App /&gt; into the page
+│   ├── App.js              ← your root component
+│   ├── App.css
+│   └── UserProfile.js      ← a child component
+└── package.json</code></pre>
+      <p>Everything you build lives inside that single <code class="inline">&lt;div id="root"&gt;</code> in <code class="inline">index.html</code>. React takes over from there and renders your component tree into it.</p>
+      <div class="callout">
+        <strong>Key idea:</strong> A React app is a tree of components. <code class="inline">App</code> is the trunk; everything else (<code class="inline">UserProfile</code>, etc.) is a branch rendered inside it.
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="module" id="m2">
+      <h2>Module 02</h2>
+      <h3>JSX — writing HTML-like syntax in JS</h3>
+      <p>JSX lets you write markup directly inside JavaScript. It compiles down to plain <code class="inline">React.createElement()</code> calls. Here's today's actual <code class="inline">App.js</code>:</p>
+
+      <span class="codecap">App.js — environment check component</span>
+      <pre><code class="language-javascript">import React from 'react';
+import './App.css';
+
+function App() {
+  return (
+    &lt;div className="app-container" style={{ padding: '50px', textAlign: 'center' }}&gt;
+      &lt;h1 style={{ color: '#00d8ff', fontSize: '2.5rem' }}&gt;React Ecosystem Online!&lt;/h1&gt;
+      &lt;p style={{ fontSize: '1.2rem', color: '#555' }}&gt;
+        Congratulations! This is our first live functional UI component running in class today.
+      &lt;/p&gt;
+      &lt;div style={{ margin: '30px auto', maxHeight: '100px', maxWidth: '400px', padding: '15px', background: '#f1f2f6', border: '1px solid #dcdde1' }}&gt;
+        &lt;strong&gt;Environment Check:&lt;/strong&gt; Virtual DOM Node Reconciliation Operational.
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+
+      <h4>Four JSX rules this file demonstrates</h4>
+      <ol>
+        <li><strong>One root element.</strong> Everything returned is wrapped in a single outer <code class="inline">&lt;div&gt;</code>. JSX cannot return two sibling elements without a wrapper (or a <code class="inline">&lt;&gt;&lt;/&gt;</code> fragment).</li>
+        <li><strong><code class="inline">className</code>, not <code class="inline">class</code>.</strong> Because <code class="inline">class</code> is a reserved JS keyword.</li>
+        <li><strong>Curly braces <code class="inline">{ }</code> drop into JS-land.</strong> Anything inside <code class="inline">{}</code> is evaluated as a JavaScript expression — including the <code class="inline">style</code> object.</li>
+        <li><strong>Inline <code class="inline">style</code> is an object, not a string.</strong> That's why you see <em>double</em> curly braces: <code class="inline">style={{...}}</code> — the outer <code class="inline">{}</code> enters JS mode, the inner <code class="inline">{}</code> is the actual JS object, written in camelCase (<code class="inline">fontSize</code>, not <code class="inline">font-size</code>).</li>
+      </ol>
+
+      <div class="callout warn">
+        <strong>Common mistake:</strong> writing <code class="inline">style="color: red"</code> like plain HTML. In JSX it must be <code class="inline">style={{ color: 'red' }}</code>.
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="module" id="m3">
+      <h2>Module 03</h2>
+      <h3>Components — breaking the UI into pieces</h3>
+      <p>A component is just a JavaScript function that returns JSX. Function names must start with a <strong>capital letter</strong> — that's how React tells "my component" apart from "a regular HTML tag."</p>
+      <p>Today's second file builds on this by importing a child component:</p>
+
+      <span class="codecap">App.js — student database (parent component)</span>
+      <pre><code class="language-javascript">import React from 'react';
+import UserProfile from './UserProfile';
+
+function App() {
+    return (
+        &lt;div style={{ padding: '20px', maxWidth: '600px', margin: '0 auto' }}&gt;
+            &lt;h1 style={{ textAlign: 'center', color: '#20232a' }}&gt;Aptech Student Database&lt;/h1&gt;
+            &lt;hr /&gt;
+            &lt;UserProfile name="Amara Okafor" course="ADSE (ReactJS)" center="Aptech Abuja" /&gt;
+            &lt;UserProfile name="Tunde Bakare" course="Smart Professional" center="Aptech Lagos" /&gt;
+            &lt;UserProfile name="John Doe" course="Software Engineering" center="Aptech Port Harcourt" /&gt;
+        &lt;/div&gt;
+    );
+}
+export default App;</code></pre>
+
+      <p><code class="inline">App</code> is the <strong>parent</strong>. <code class="inline">UserProfile</code> is the <strong>child</strong>, reused three times with different data. This is the whole idea of React: write the component once, reuse it everywhere with different inputs.</p>
+
+      <div class="callout">
+        <strong>Notice:</strong> <code class="inline">UserProfile</code> is never defined in this file — only imported and used. That's the subject of the next module: it must exist as its own file, and it must know what to do with <code class="inline">name</code>, <code class="inline">course</code>, and <code class="inline">center</code>.
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="module" id="m4">
+      <h2>Module 04</h2>
+      <h3>Props — passing data into a component</h3>
+      <p><strong>Props</strong> (short for "properties") are how a parent passes data down to a child — exactly like function arguments. In the JSX above, <code class="inline">name="Amara Okafor"</code> is a prop. Here is the missing piece — the actual <code class="inline">UserProfile.js</code> that receives those props:</p>
+
+      <span class="codecap">UserProfile.js — child component (completes the example)</span>
+      <pre><code class="language-javascript">import React from 'react';
+
+function UserProfile({ name, course, center }) {
+  return (
+    &lt;div style={{
+      border: '1px solid #dcdde1',
+      borderRadius: '6px',
+      padding: '14px 18px',
+      margin: '12px 0',
+      background: '#f9fafb'
+    }}&gt;
+      &lt;h3 style={{ margin: '0 0 6px', color: '#20232a' }}&gt;{name}&lt;/h3&gt;
+      &lt;p style={{ margin: 0, color: '#555' }}&gt;{course} · {center}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default UserProfile;</code></pre>
+
+      <ul>
+        <li><code class="inline">{ name, course, center }</code> in the function signature is <strong>destructuring</strong> the props object — equivalent to writing <code class="inline">props</code> and then <code class="inline">props.name</code> everywhere.</li>
+        <li>Props flow <strong>one direction only</strong>: parent → child. A child can never modify the props it receives.</li>
+        <li>Props are <strong>read-only</strong>. If a component needs data that changes over time, that's not a prop — that's <strong>state</strong> (next module).</li>
+      </ul>
+    </section>
+
+    <!-- 05 -->
+    <section class="module" id="m5">
+      <h2>Module 05</h2>
+      <h3>State — data that changes over time</h3>
+      <p>Props come from outside; <strong>state</strong> is data a component owns and manages itself. The <code class="inline">useState</code> Hook is how a function component gets state.</p>
+      <pre><code class="language-javascript">import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0); // [currentValue, updaterFunction]
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;Count: {count}&lt;/p&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;+1&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+      <p>Try it — this live demo is the same pattern, just rendered directly on this page:</p>
+      <div class="demo-box">
+        <div class="demo-row">
+          <button id="dec">−1</button>
+          <span class="counter" id="counter-val">0</span>
+          <button id="inc">+1</button>
+        </div>
+      </div>
+      <div class="callout warn">
+        <strong>Never mutate state directly.</strong> <code class="inline">count = count + 1</code> will not re-render anything. You must call the setter: <code class="inline">setCount(count + 1)</code>. Calling the setter is what tells React "re-run the component function."
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="module" id="m6">
+      <h2>Module 06</h2>
+      <h3>Handling events</h3>
+      <p>Event handlers in JSX are camelCase and take a function, not a string:</p>
+      <pre><code class="language-javascript">// HTML way:        &lt;button onclick="handleClick()"&gt;
+// React/JSX way:    &lt;button onClick={handleClick}&gt;
+
+function LikeButton() {
+  const handleClick = () =&gt; alert('Liked!');
+  return &lt;button onClick={handleClick}&gt;Like&lt;/button&gt;;
+}</code></pre>
+      <div class="callout warn">
+        <strong>Common mistake:</strong> writing <code class="inline">onClick={handleClick()}</code> with parentheses — this calls the function immediately during render, instead of passing it to React to call later on click.
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section class="module" id="m7">
+      <h2>Module 07</h2>
+      <h3>Lists &amp; keys — the "Student Database" the right way</h3>
+      <p>The student database example listed three <code class="inline">&lt;UserProfile /&gt;</code> tags by hand. That works for 3 students — it breaks down at 300. The React way is to keep the data as an array and <code class="inline">.map()</code> over it:</p>
+      <pre><code class="language-javascript">const students = [
+  { id: 1, name: "Amara Okafor", course: "ADSE (ReactJS)", center: "Aptech Abuja" },
+  { id: 2, name: "Tunde Bakare", course: "Smart Professional", center: "Aptech Lagos" },
+  { id: 3, name: "John Doe", course: "Software Engineering", center: "Aptech Port Harcourt" },
+];
+
+function App() {
+  return (
+    &lt;div style={{ padding: '20px', maxWidth: '600px', margin: '0 auto' }}&gt;
+      &lt;h1&gt;Aptech Student Database&lt;/h1&gt;
+      &lt;hr /&gt;
+      {students.map((s) =&gt; (
+        &lt;UserProfile key={s.id} name={s.name} course={s.course} center={s.center} /&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}</code></pre>
+      <p>The <code class="inline">key</code> prop is mandatory on list items — it's how React tracks which item is which between re-renders, instead of re-building the whole list from scratch. Use a stable unique id, never the array index if the list can reorder.</p>
+    </section>
+
+    <!-- 08 -->
+    <section class="module" id="m8">
+      <h2>Module 08</h2>
+      <h3>useEffect — reacting to changes (a first look)</h3>
+      <p><code class="inline">useEffect</code> runs code <em>after</em> render — for things React doesn't manage itself: fetching data, subscriptions, timers, manually touching the DOM.</p>
+      <pre><code class="language-javascript">import { useState, useEffect } from 'react';
+
+function StudentCount({ students }) {
+  useEffect(() =&gt; {
+    document.title = `${students.length} students enrolled`;
+  }, [students]); // runs again only when "students" changes
+
+  return &lt;p&gt;{students.length} students&lt;/p&gt;;
+}</code></pre>
+      <p>The second argument — the <strong>dependency array</strong> — controls when the effect re-runs: <code class="inline">[]</code> means "once, on mount"; omitting it means "after every render"; <code class="inline">[students]</code> means "only when <code class="inline">students</code> changes."</p>
+    </section>
+
+    <!-- 09 -->
+    <section class="module" id="m9">
+      <h2>Module 09</h2>
+      <h3>Quick reference cheat sheet</h3>
+      <table class="cheat">
+        <tr><th>Concept</th><th>Syntax</th><th>Notes</th></tr>
+        <tr><td>Class attribute</td><td><code>className="x"</code></td><td>not <code>class</code></td></tr>
+        <tr><td>Inline style</td><td><code>style={{color:'red'}}</code></td><td>object, camelCase keys</td></tr>
+        <tr><td>JS expression</td><td><code>{`{expr}`}</code></td><td>any valid JS, not statements</td></tr>
+        <tr><td>Component</td><td><code>function Name(props){'{}'}</code></td><td>capitalised name</td></tr>
+        <tr><td>State</td><td><code>const [v,setV]=useState(x)</code></td><td>setter triggers re-render</td></tr>
+        <tr><td>Effect</td><td><code>useEffect(fn,[deps])</code></td><td>runs after render</td></tr>
+        <tr><td>Event</td><td><code>onClick={'{fn}'}</code></td><td>pass reference, don't call it</td></tr>
+        <tr><td>List render</td><td><code>arr.map(item=&gt;...)</code></td><td>always add <code>key</code></td></tr>
+      </table>
+    </section>
+
+    <!-- 10 -->
+    <section class="module" id="m10">
+      <h2>Module 10</h2>
+      <h3>Practice checklist</h3>
+      <p>Work through these in order. Check them off as you go — your progress shows in the sidebar.</p>
+      <div class="check-grid" id="checklist">
+        <label class="check-item"><input type="checkbox"><span>Set up a React project and identify <code class="inline">App.js</code>, <code class="inline">index.js</code>, and <code class="inline">public/index.html</code></span></label>
+        <label class="check-item"><input type="checkbox"><span>Explain the Virtual DOM / reconciliation in your own words to a classmate</span></label>
+        <label class="check-item"><input type="checkbox"><span>Spot and fix the <code class="inline">style="..."</code> string vs <code class="inline">style={'{{}}'}</code> object mistake</span></label>
+        <label class="check-item"><input type="checkbox"><span>Write <code class="inline">UserProfile.js</code> from scratch without looking at these notes</span></label>
+        <label class="check-item"><input type="checkbox"><span>Add a 4th student as a prop-passed <code class="inline">UserProfile</code></span></label>
+        <label class="check-item"><input type="checkbox"><span>Refactor the 3 hand-written <code class="inline">UserProfile</code> tags into a <code class="inline">students.map()</code></span></label>
+        <label class="check-item"><input type="checkbox"><span>Build a counter component using <code class="inline">useState</code> (like the live demo above)</span></label>
+        <label class="check-item"><input type="checkbox"><span>Trigger a state update from an <code class="inline">onClick</code> handler</span></label>
+        <label class="check-item"><input type="checkbox"><span>Add one <code class="inline">useEffect</code> that updates <code class="inline">document.title</code></span></label>
+        <label class="check-item"><input type="checkbox"><span>Explain, out loud, the difference between props and state</span></label>
+      </div>
+    </section>
+
+    <footer>// end of notes — next class: forms &amp; conditional rendering</footer>
+  </main>
+</div>
+
+<script>
+  hljs.highlightAll();
+
+  // sidebar active state on scroll
+  const links = document.querySelectorAll('#modlist a');
+  const sections = document.querySelectorAll('section.module');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const match = document.querySelector(`#modlist a[href="#${e.target.id}"]`);
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => obs.observe(s));
+
+  // counter demo
+  let count = 0;
+  const counterEl = document.getElementById('counter-val');
+  document.getElementById('inc').addEventListener('click', () => { count++; counterEl.textContent = count; });
+  document.getElementById('dec').addEventListener('click', () => { count--; counterEl.textContent = count; });
+
+  // checklist progress
+  const boxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+  const progressText = document.getElementById('progress-text');
+  const barFill = document.getElementById('bar-fill');
+  function updateProgress(){
+    const total = boxes.length;
+    const done = Array.from(boxes).filter(b => b.checked).length;
+    progressText.textContent = `${done}/${total}`;
+    barFill.style.width = `${(done/total)*100}%`;
+  }
+  boxes.forEach(b => {
+    b.addEventListener('change', () => {
+      b.closest('.check-item').classList.toggle('done', b.checked);
+      updateProgress();
+    });
+  });
+  updateProgress();
+</script>
+</body>
+</html>
